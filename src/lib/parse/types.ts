@@ -85,13 +85,12 @@ export function classifyNpmSpecifier(specifier: string | null | undefined): Spec
   if (spec.startsWith("npm:")) return "alias";
   if (spec.startsWith("workspace:")) return "path";
   if (NPM_URL.test(spec)) return "url";
-  if (spec.startsWith("npm:")) return "alias";
   if (spec.startsWith("./") || spec.startsWith("../") || spec.startsWith("/") || spec.startsWith("~/")) {
     return "path";
   }
   if (NPM_SHORTHAND.test(spec) && !/^\d/.test(spec)) return "url";
   if (SEMVER_EXACT.test(spec)) return "pinned";
-  if (/^[\^~<>=]/.test(spec) || spec.includes("||") || /\s-\s/.test(spec) || /[xX*]/.test(spec)) {
+  if (/^[\^~<>=]/.test(spec) || spec.includes("||") || /\s-\s/.test(spec)) {
     return "range";
   }
   if (NPM_PARTIAL.test(spec)) return "range";
