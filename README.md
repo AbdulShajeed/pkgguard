@@ -6,7 +6,7 @@ Coding assistants sometimes recommend packages that do not exist. When the same 
 
 ## Status
 
-Day 2: the parsers from Day 1 turn `npm`, `pnpm`, `yarn`, `pip` and `uv` install commands, `package.json`, and `requirements.txt` into a list of packages with their version specifiers. Read-only npm and PyPI lookups and the lookup API routes are in place. Risk checks and the paste-and-check workbench come in later steps.
+Day 3: the parsers from Day 1 turn `npm`, `pnpm`, `yarn`, `pip` and `uv` install commands, `package.json`, and `requirements.txt` into a list of packages with their version specifiers. Read-only npm and PyPI lookups and the lookup API routes are in place. Risk checks, scoring, and the analyze pipeline are in `src/lib/risk`. The paste-and-check workbench comes in a later step.
 
 ## Privacy
 
@@ -129,3 +129,42 @@ Returns `{ results, stats }`. `stats` counts requested packages, unique packages
 ### Privacy
 
 Lookups send only a package name to the public npm or PyPI registry. Pasted source code, manifests beyond the package names, and secrets are not sent. The lookup routes do not log request bodies.
+
+## Risk checks
+
+Risk checks live in `src/lib/risk`. `analyzeInput(text)` parses the pasted text, looks up each package, runs every check, and scores the result. The checks themselves are pure functions over parsed packages and registry metadata. They do not make network requests.
+
+| Check | Module | What it flags |
+| --- | --- | --- |
+| Missing package | `checks/missing.ts` | A name the registry returns as not found (`critical`). This is the main hallucination and slopsquatting signal. An invalid name is `high`. A failed lookup is reported as `info` under `lookup-error`, so it is not treated as missing and not treated as safe. |
+| Newly published | `checks/new-package.ts` | A found package first published less than 7 days ago (`high`) or less than 30 days ago (`medium`). Both limits can be changed with `highUnderDays` and `mediumUnderDays`. |
+| Low signal | `checks/low-signal.ts` | One published release (`low`), no releases (`medium`), no repository link (`low`), no license (`low`), a deprecated latest release (`medium`), or PyPI releases that are at least half yanked (`medium`, or `high` when every release is yanked). |
+| Typosquat | `checks/typosquat.ts` | A name that is 1 edit from a popular package (`high`), 2 edits away when both names are at least 8 characters (`medium`), or the same as a popular package after ignoring case, separators, or an npm scope (`medium`). Exact popular packages are skipped. |
+| Unpinned version | `checks/unpinned.ts` | No version, a wildcard, or a dist-tag such as `latest` (`medium`). An open-ended range such as `>=1.0.0` or `>=1.0` with no upper bound (`low`). Exact versions and bounded ranges such as `^1.2.3`, `~1.2`, and `~=1.4` are not flagged. |
+
+### Typosquat matching
+
+`popular.ts` holds curated lists of widely used npm and PyPI packages. `distance.ts` computes the optimal string alignment distance (restricted Damerau-Levenshtein), which counts an adjacent swap as one edit. Names are compared in lowercase with `-`, `_`, and `.` treated as the same separator, and an npm scope is removed before comparison.
+
+### Scoring
+
+Each finding adds points: `info` 0, `low` 10, `medium` 25, `high` 50, `critical` 80. The total is capped at 100.
+
+| Score | Level |
+| --- | --- |
+| 0–19 | `low` |
+| 20–44 | `medium` |
+| 45–74 | `high` |
+| 75–100 | `critical` |
+
+The level is also raised to match the most serious finding, so one `critical` missing-package finding is always `critical`.
+
+`analyzeInput` returns each package with its findings, score, and level, plus a summary: package count, counts by level, the highest level, the highest score, and the number of findings.
+
+```ts
+import { analyzeInput } from "@/lib/risk/analyze";
+
+const result = await analyzeInput("npm install expres");
+// result.packages[0].findings includes a typosquat finding for "express"
+// result.summary.highestLevel is the worst level in the input
+```
