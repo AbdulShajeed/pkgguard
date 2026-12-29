@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { findExample, type ExampleId } from "@/lib/examples";
+import { useState, useSyncExternalStore } from "react";
+import { findExample, isExampleId, type ExampleId } from "@/lib/examples";
 import { detectInputKind } from "@/lib/parse";
 import { InputPanel } from "./InputPanel";
 import { ParseWarnings } from "./ParseWarnings";
@@ -13,8 +13,25 @@ import { useAnalyze } from "./useAnalyze";
 /** Maximum characters accepted in the paste box; matches the /api/analyze limit. */
 const MAX_INPUT_CHARS = 20_000;
 
+const noopSubscribe = () => () => {};
+
+/** Example id from `?example=` in the URL, or null. Read on the client only, so the page stays static. */
+function useExampleFromUrl(): ExampleId | null {
+  const search = useSyncExternalStore(
+    noopSubscribe,
+    () => window.location.search,
+    () => "",
+  );
+  const id = new URLSearchParams(search).get("example");
+  return isExampleId(id) ? id : null;
+}
+
 export function CheckWorkbench() {
-  const [input, setInput] = useState("");
+  const preloaded = useExampleFromUrl();
+  // null means "not edited yet", so a preloaded example shows until the user types or picks one.
+  const [edited, setEdited] = useState<string | null>(null);
+  const input = edited ?? (preloaded ? (findExample(preloaded)?.text ?? "") : "");
+  const setInput = setEdited;
   const { status, result, error, analyze, cancel } = useAnalyze();
   const detectedKind = detectInputKind(input);
   const loading = status === "loading";

@@ -80,6 +80,20 @@ export default function Home() {
             for public metadata; your source code, lockfiles with private registries, and secrets
             are never needed.
           </p>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Link
+              href="/check?example=npm-command"
+              className="rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500"
+            >
+              Try the checker with an example
+            </Link>
+            <Link
+              href="/check"
+              className="rounded-full border border-zinc-300 px-5 py-2.5 text-sm font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900"
+            >
+              Open the checker
+            </Link>
+          </div>
         </section>
 
         <section aria-labelledby="inputs-heading" className="py-8">
