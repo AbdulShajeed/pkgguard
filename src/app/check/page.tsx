@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CheckWorkbench } from "@/components/check/CheckWorkbench";
 
 export const metadata: Metadata = {
   title: "Check packages — PkgGuard",
@@ -42,6 +43,8 @@ export default function CheckPage() {
           PkgGuard lists every package, looks up its public npm or PyPI metadata, and shows a risk
           level with the reasons behind it. Only package names are sent to the registries.
         </p>
+
+        <CheckWorkbench />
       </main>
     </>
   );
