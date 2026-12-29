@@ -6,7 +6,7 @@ Coding assistants sometimes recommend packages that do not exist. When the same 
 
 ## Status
 
-Day 3: the parsers from Day 1 turn `npm`, `pnpm`, `yarn`, `pip` and `uv` install commands, `package.json`, and `requirements.txt` into a list of packages with their version specifiers. Read-only npm and PyPI lookups and the lookup API routes are in place. Risk checks, scoring, and the analyze pipeline are in `src/lib/risk`. The paste-and-check workbench comes in a later step.
+Day 4: the parsers from Day 1 turn `npm`, `pnpm`, `yarn`, `pip` and `uv` install commands, `package.json`, and `requirements.txt` into a list of packages with their version specifiers. Read-only npm and PyPI lookups and the lookup API routes are in place. Risk checks, scoring, and the analyze pipeline are in `src/lib/risk`. Day 4 adds the `/check` workbench and the `/api/analyze` route that runs the pipeline. A pinned install command and a Markdown report come in a later step.
 
 ## Privacy
 
@@ -168,3 +168,37 @@ const result = await analyzeInput("npm install expres");
 // result.packages[0].findings includes a typosquat finding for "express"
 // result.summary.highestLevel is the worst level in the input
 ```
+
+## Check workbench
+
+The `/check` page is the paste-and-check workbench.
+
+1. Paste an `npm`, `pnpm`, `yarn`, `pip` or `uv` install command, a `package.json`, or a `requirements.txt`. A hint under the box shows which kind of input was detected.
+2. Or load one of the labelled EXAMPLE snippets (npm command, pip command, `package.json`, `requirements.txt`). Their package names are invented for the examples, so most of them show up as not found on the registry.
+3. Choose **Check packages**. While the check runs, a skeleton is shown and **Cancel** stops the request.
+4. The results show parser notes for lines that were skipped, a summary (package count, count at each risk level, overall level), and one card per package.
+
+Each card shows the package name, ecosystem, requested version and how tightly it is pinned, the 0–100 score, the risk level, and every finding with its severity. Below that it shows the package age, release count, latest version, license, and links to the repository and the registry page when the registry provides them.
+
+The results list can be filtered by risk level (Critical, High, Medium, Low; several levels can be selected) and sorted by highest score or by name. The landing page button **Try the checker with an example** opens `/check?example=npm-command`, which fills the paste box with the npm example. Other example ids are `pip-command`, `package-json`, and `requirements`.
+
+The workbench components live in `src/components/check`, the examples in `src/lib/examples.ts`, and the filter and sort helpers in `src/lib/results/filter.ts`.
+
+### POST /api/analyze
+
+The workbench sends the pasted text to `POST /api/analyze`.
+
+```json
+{ "input": "npm install pkgguard-example-router@2.1.0" }
+```
+
+The route validates the body with zod, parses the text, looks up each package name, runs the risk checks, and returns the `analyzeInput` result: `kind`, `warnings`, `duplicatesRemoved`, `packages` (each with findings, score, level, and registry metadata), `summary`, and `lookupStats`.
+
+| Status | When |
+| --- | --- |
+| `200` | The input was analyzed. Input the parser cannot read still returns `200` with no packages and a warning. |
+| `400` | The body is not JSON, has no `input` string, `input` is empty, or the text lists more than 50 packages. |
+| `413` | The request body is larger than 64 KiB, or `input` is longer than 20,000 characters. |
+| `500` | The analysis failed unexpectedly. |
+
+Responses send `Cache-Control: no-store`. Only package names are sent on to the public npm and PyPI registries.
