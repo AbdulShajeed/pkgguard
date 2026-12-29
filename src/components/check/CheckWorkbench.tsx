@@ -5,6 +5,7 @@ import { findExample, type ExampleId } from "@/lib/examples";
 import { detectInputKind } from "@/lib/parse";
 import { InputPanel } from "./InputPanel";
 import { ResultsList } from "./ResultsList";
+import { CancelledState, EmptyState, ErrorState, LoadingSkeleton, NoPackagesState } from "./States";
 import { SummaryBar } from "./SummaryBar";
 import { useAnalyze } from "./useAnalyze";
 
@@ -22,12 +23,16 @@ export function CheckWorkbench() {
     if (example) setInput(example.text);
   }
 
+  function runCheck() {
+    if (input.trim()) void analyze(input);
+  }
+
   return (
     <div className="mt-8 space-y-6">
       <InputPanel
         value={input}
         onChange={setInput}
-        onSubmit={() => void analyze(input)}
+        onSubmit={runCheck}
         onCancel={cancel}
         onPickExample={pickExample}
         detectedKind={detectedKind}
@@ -35,26 +40,15 @@ export function CheckWorkbench() {
         maxLength={MAX_INPUT_CHARS}
       />
 
-      <div aria-live="polite" className="text-sm text-zinc-600 dark:text-zinc-400">
-        {loading ? <p>Checking packages…</p> : null}
-        {status === "cancelled" ? <p>Check cancelled.</p> : null}
-        {status === "error" && error ? (
-          <p role="alert" className="text-red-700 dark:text-red-300">
-            {error}
-          </p>
-        ) : null}
-        {status === "success" && result ? (
-          <p>
-            Checked {result.summary.packages} {result.summary.packages === 1 ? "package" : "packages"}. Overall
-            level: {result.summary.highestLevel}.
-          </p>
-        ) : null}
-      </div>
+      {loading ? <LoadingSkeleton /> : null}
+      {status === "idle" ? <EmptyState onPickExample={pickExample} /> : null}
+      {status === "cancelled" ? <CancelledState /> : null}
+      {status === "error" && error ? <ErrorState message={error} onRetry={runCheck} /> : null}
 
-      {result ? (
+      {!loading && result && (status === "success" || status === "error") ? (
         <>
           <SummaryBar result={result} />
-          {result.packages.length > 0 ? <ResultsList packages={result.packages} /> : null}
+          {result.packages.length > 0 ? <ResultsList packages={result.packages} /> : <NoPackagesState />}
         </>
       ) : null}
     </div>
