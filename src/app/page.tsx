@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const INPUTS = [
   {
     title: "Install commands",
@@ -41,9 +43,17 @@ export default function Home() {
       <header className="border-b border-zinc-200 dark:border-zinc-800">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-6 py-4">
           <span className="text-lg font-semibold tracking-tight">PkgGuard</span>
-          <span className="rounded-full border border-zinc-300 px-3 py-1 text-xs font-medium text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
-            Day 1: parsers
-          </span>
+          <nav aria-label="Main" className="flex items-center gap-4 text-sm font-medium">
+            <Link
+              href="/check"
+              className="text-zinc-700 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-zinc-100"
+            >
+              Check packages
+            </Link>
+            <span className="rounded-full border border-zinc-300 px-3 py-1 text-xs font-medium text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
+              Day 4: workbench
+            </span>
+          </nav>
         </div>
       </header>
       <main
