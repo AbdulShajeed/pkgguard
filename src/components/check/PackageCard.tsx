@@ -1,5 +1,6 @@
 import type { SpecifierKind } from "@/lib/parse/types";
 import type { PackageRisk, Severity } from "@/lib/risk/types";
+import { PackageMeta } from "./PackageMeta";
 import { SeverityBadge } from "./SeverityBadge";
 
 export const ECOSYSTEM_LABELS: Record<PackageRisk["ecosystem"], string> = {
@@ -84,6 +85,8 @@ export function PackageCard({ pkg }: PackageCardProps) {
           ))}
         </ul>
       )}
+
+      <PackageMeta metadata={pkg.metadata} lookupStatus={pkg.lookupStatus} name={pkg.name} />
     </article>
   );
 }
