@@ -4,6 +4,7 @@ import { useState } from "react";
 import { findExample, type ExampleId } from "@/lib/examples";
 import { detectInputKind } from "@/lib/parse";
 import { InputPanel } from "./InputPanel";
+import { ParseWarnings } from "./ParseWarnings";
 import { ResultsList } from "./ResultsList";
 import { CancelledState, EmptyState, ErrorState, LoadingSkeleton, NoPackagesState } from "./States";
 import { SummaryBar } from "./SummaryBar";
@@ -47,6 +48,7 @@ export function CheckWorkbench() {
 
       {!loading && result && (status === "success" || status === "error") ? (
         <>
+          <ParseWarnings warnings={result.warnings} />
           <SummaryBar result={result} />
           {result.packages.length > 0 ? <ResultsList packages={result.packages} /> : <NoPackagesState />}
         </>
