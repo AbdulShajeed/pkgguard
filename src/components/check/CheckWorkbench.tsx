@@ -4,6 +4,8 @@ import { useState } from "react";
 import { findExample, type ExampleId } from "@/lib/examples";
 import { detectInputKind } from "@/lib/parse";
 import { InputPanel } from "./InputPanel";
+import { ResultsList } from "./ResultsList";
+import { SummaryBar } from "./SummaryBar";
 import { useAnalyze } from "./useAnalyze";
 
 /** Maximum characters accepted in the paste box; matches the /api/analyze limit. */
@@ -48,6 +50,13 @@ export function CheckWorkbench() {
           </p>
         ) : null}
       </div>
+
+      {result ? (
+        <>
+          <SummaryBar result={result} />
+          {result.packages.length > 0 ? <ResultsList packages={result.packages} /> : null}
+        </>
+      ) : null}
     </div>
   );
 }
