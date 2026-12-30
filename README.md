@@ -6,7 +6,7 @@ Coding assistants sometimes recommend packages that do not exist. When the same 
 
 ## Status
 
-Day 4: the parsers from Day 1 turn `npm`, `pnpm`, `yarn`, `pip` and `uv` install commands, `package.json`, and `requirements.txt` into a list of packages with their version specifiers. Read-only npm and PyPI lookups and the lookup API routes are in place. Risk checks, scoring, and the analyze pipeline are in `src/lib/risk`. Day 4 adds the `/check` workbench and the `/api/analyze` route that runs the pipeline. A pinned install command and a Markdown report come in a later step.
+Day 5: the parsers from Day 1 turn `npm`, `pnpm`, `yarn`, `pip` and `uv` install commands, `package.json`, and `requirements.txt` into a list of packages with their version specifiers. Read-only npm and PyPI lookups and the lookup API routes are in place. Risk checks, scoring, and the analyze pipeline are in `src/lib/risk`. Day 4 adds the `/check` workbench and the `/api/analyze` route that runs the pipeline. Day 5 adds a pinned install command, Markdown report export, the `/rules` reference page, and an accessibility pass.
 
 ## Privacy
 
@@ -202,3 +202,50 @@ The route validates the body with zod, parses the text, looks up each package na
 | `500` | The analysis failed unexpectedly. |
 
 Responses send `Cache-Control: no-store`. Only package names are sent on to the public npm and PyPI registries.
+
+## Pinned install command
+
+After a check, `/check` shows a **Pinned install command** panel. It rewrites the install command so every package that was found on its registry is pinned to the latest version that registry reported (`src/lib/output/pin.ts`).
+
+- npm input (`npm`/`pnpm`/`yarn` commands and `package.json`) can be written as `npm install name@1.2.3`, `pnpm add name@1.2.3`, or `yarn add name@1.2.3`. Scoped names such as `@scope/name@1.2.3` are kept.
+- Python input (`pip`/`uv` commands and `requirements.txt`) can be written as `pip install name==1.2.3` or `uv pip install name==1.2.3`. Extras (`requests[socks]==2.32.3`) and environment markers are kept, and requirements that need it are single-quoted for the shell.
+- Packages that do not exist on the registry, packages whose lookup failed or returned no usable version, and packages installed from a URL, local path, or npm alias are left out. The panel lists them under **packages left out** with the reason.
+- **Copy command** copies the command to the clipboard.
+
+The pinned version is the latest release at check time, not the version the input asked for. Review it before installing.
+
+## Markdown report
+
+The **Markdown report** section at the bottom of the results (`src/components/check/ExportActions.tsx`) exports the check as Markdown, built by `toMarkdownReport` in `src/lib/output/report.ts`. The report contains:
+
+- a UTC timestamp
+- a summary: input kind, packages checked, findings, overall risk, and counts by level
+- parser notes, when there are any
+- one section per package with its risk level, score, requested and latest versions, and findings
+- the pinned install command, using the package manager selected in the pinned-command panel, plus the packages left out
+
+**Copy Markdown** copies the report to the clipboard. **Download .md** saves it as `pkgguard-report-YYYY-MM-DD.md`.
+
+## Rules reference
+
+`/rules` lists every risk check from the catalogue in `src/lib/risk/rules.ts`: missing package, newly published, low-signal package, possible typosquat, unpinned version, and lookup failed. Each entry gives the severities the check can produce, what it checks, why it matters, and how to fix it. Each finding on a package card links to its rule with **About this check** (`/rules#<check-id>`), and **Rules** is in the nav on every page. A test checks that every check id has a catalogue entry and that every id the check modules emit is listed.
+
+## Accessibility
+
+- The paste box has a visible label and is described by the input-type hint. The risk-level filters are a labelled group, and the sort selector has a label.
+- A visually hidden polite live region announces the outcome of each check, for example `Check finished. 2 packages checked, 1 finding. Overall risk critical. By level: 1 critical, 1 low.`
+- When a check finishes, keyboard focus moves to the **Results** heading, or to the **Summary** heading when no packages were found.
+- Severity badges, the summary counts, and the filter buttons show a distinct shape icon and a text label for each level, so severity does not depend on colour.
+- Links, buttons, form fields, and the disclosure summary show a visible focus outline, including in dark mode and forced-colours mode.
+
+## Roadmap
+
+Week one:
+
+- [x] Day 1: Scaffold, CI, README, and install-command and manifest parsers
+- [x] Day 2: Read-only npm and PyPI registry lookups and lookup API routes
+- [x] Day 3: Risk checks, scoring, and the analyze pipeline
+- [x] Day 4: `/check` workbench and `/api/analyze`
+- [x] Day 5: Pinned install command, Markdown report export, `/rules` reference page, accessibility pass, README docs
+
+The week-one build is done. Deployment is a separate step.

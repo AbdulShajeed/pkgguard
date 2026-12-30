@@ -64,7 +64,7 @@ export default function Home() {
               Rules
             </Link>
             <span className="rounded-full border border-zinc-300 px-3 py-1 text-xs font-medium text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
-              Day 4: workbench
+              Day 5: reports and rules
             </span>
           </nav>
         </div>
@@ -85,7 +85,7 @@ export default function Home() {
             Coding assistants sometimes suggest packages that do not exist. Attackers watch for
             these repeated hallucinations and register the names with malicious code, a trick
             called slopsquatting. PkgGuard reads the install command or manifest an assistant
-            gave you, lists every package it would install, and (from the next step) checks each
+            gave you, lists every package it would install, and checks each
             name against public npm and PyPI data.
           </p>
           <p className="mt-6 max-w-2xl rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-4 text-sm text-zinc-700 dark:text-zinc-300">
