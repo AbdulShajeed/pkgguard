@@ -63,6 +63,8 @@ export function assessPackage(
     normalizedName: normalizePackageName(pkg.ecosystem, pkg.name),
     specifier: pkg.specifier,
     specifierKind: pkg.specifierKind,
+    extras: [...pkg.extras],
+    notes: [...pkg.notes],
     lookupStatus: metadata?.status ?? "error",
     metadata,
     findings,

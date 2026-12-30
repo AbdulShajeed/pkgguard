@@ -42,6 +42,10 @@ export interface PackageRisk {
   normalizedName: string;
   specifier: string | null;
   specifierKind: SpecifierKind;
+  /** Python extras requested for this package, e.g. `["socks"]` for `requests[socks]`. */
+  extras?: string[];
+  /** Parser notes for this package, such as an environment marker. */
+  notes?: string[];
   lookupStatus: LookupStatus;
   metadata: PackageMetadata | null;
   findings: RiskFinding[];
