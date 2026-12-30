@@ -5,6 +5,7 @@ import { findExample, isExampleId, type ExampleId } from "@/lib/examples";
 import { detectInputKind } from "@/lib/parse";
 import { InputPanel } from "./InputPanel";
 import { ParseWarnings } from "./ParseWarnings";
+import { PinnedCommand } from "./PinnedCommand";
 import { ResultsList } from "./ResultsList";
 import { CancelledState, EmptyState, ErrorState, LoadingSkeleton, NoPackagesState } from "./States";
 import { SummaryBar } from "./SummaryBar";
@@ -67,6 +68,7 @@ export function CheckWorkbench() {
         <>
           <ParseWarnings warnings={result.warnings} />
           <SummaryBar result={result} />
+          {result.packages.length > 0 ? <PinnedCommand packages={result.packages} kind={result.kind} /> : null}
           {result.packages.length > 0 ? <ResultsList packages={result.packages} /> : <NoPackagesState />}
         </>
       ) : null}
