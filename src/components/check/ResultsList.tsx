@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type Ref } from "react";
 import {
   applyResultView,
   countByLevel,
@@ -16,10 +16,12 @@ import { BADGE_LABELS } from "./SeverityBadge";
 
 export interface ResultsListProps {
   packages: PackageRisk[];
+  /** Lets the workbench move keyboard focus to the results heading after a check. */
+  headingRef?: Ref<HTMLHeadingElement>;
 }
 
 /** Results with severity filter toggles and a sort selector, followed by one card per package. */
-export function ResultsList({ packages }: ResultsListProps) {
+export function ResultsList({ packages, headingRef }: ResultsListProps) {
   const [view, setView] = useState<ResultView>(DEFAULT_VIEW);
   const counts = countByLevel(packages);
   const visible = applyResultView(packages, view);
@@ -32,11 +34,14 @@ export function ResultsList({ packages }: ResultsListProps) {
   return (
     <section aria-labelledby="results-heading" className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 id="results-heading" className="text-lg font-semibold">
+        <h2 id="results-heading" ref={headingRef} tabIndex={-1} className="text-lg font-semibold outline-none">
           Results
         </h2>
         <div className="flex flex-wrap items-center gap-3">
-          <div role="group" aria-label="Filter by risk level" className="flex flex-wrap items-center gap-1.5">
+          <div role="group" aria-labelledby="filter-label" className="flex flex-wrap items-center gap-1.5">
+            <span id="filter-label" className="mr-1 text-xs text-zinc-600 dark:text-zinc-400">
+              Filter by risk level
+            </span>
             <button
               type="button"
               aria-pressed={!filtering}

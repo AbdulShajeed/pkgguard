@@ -26,7 +26,7 @@ export function SummaryBar({ result }: SummaryBarProps) {
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="summary-heading" className="font-semibold">
+          <h2 id="summary-heading" tabIndex={-1} className="font-semibold outline-none">
             Summary
           </h2>
           <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
