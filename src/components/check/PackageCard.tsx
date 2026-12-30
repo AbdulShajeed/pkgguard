@@ -1,4 +1,6 @@
+import Link from "next/link";
 import type { SpecifierKind } from "@/lib/parse/types";
+import { getRule, ruleHref } from "@/lib/risk/rules";
 import type { PackageRisk, Severity } from "@/lib/risk/types";
 import { PackageMeta } from "./PackageMeta";
 import { SeverityBadge } from "./SeverityBadge";
@@ -76,6 +78,12 @@ export function PackageCard({ pkg }: PackageCardProps) {
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-medium">{finding.title}</span>
                 <SeverityBadge level={finding.severity} />
+                <Link
+                  href={ruleHref(finding.check)}
+                  className="text-xs text-indigo-600 underline underline-offset-2 hover:text-indigo-500 dark:text-indigo-400"
+                >
+                  About this check<span className="sr-only">: {getRule(finding.check).title}</span>
+                </Link>
               </div>
               <p className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">{finding.message}</p>
               {finding.evidence ? (

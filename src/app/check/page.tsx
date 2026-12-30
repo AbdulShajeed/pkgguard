@@ -20,6 +20,12 @@ export default function CheckPage() {
             <Link href="/check" aria-current="page" className="text-indigo-600 dark:text-indigo-400">
               Check packages
             </Link>
+            <Link
+              href="/rules"
+              className="text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+            >
+              Rules
+            </Link>
             <a
               href="https://github.com/AbdulShajeed/pkgguard"
               className="text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
