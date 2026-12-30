@@ -75,7 +75,7 @@ export function InputPanel({
         rows={9}
         spellCheck={false}
         placeholder={"npm install some-package@1.2.3\n\nor paste a package.json or requirements.txt"}
-        className="mt-3 w-full resize-y rounded-xl border border-zinc-300 bg-white p-3 font-mono text-sm outline-none focus:border-indigo-500 dark:border-zinc-700 dark:bg-zinc-950"
+        className="mt-3 w-full resize-y rounded-xl border border-zinc-300 bg-white p-3 font-mono text-sm focus:border-indigo-500 dark:border-zinc-700 dark:bg-zinc-950"
       />
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">

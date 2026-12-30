@@ -1,6 +1,6 @@
 import type { AnalyzeResult } from "@/lib/risk/analyze";
 import type { RiskLevel } from "@/lib/risk/types";
-import { BADGE_LABELS, SeverityBadge } from "./SeverityBadge";
+import { BADGE_LABELS, SeverityBadge, SeverityIcon } from "./SeverityBadge";
 
 const LEVELS: readonly RiskLevel[] = ["critical", "high", "medium", "low"];
 
@@ -26,7 +26,7 @@ export function SummaryBar({ result }: SummaryBarProps) {
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="summary-heading" tabIndex={-1} className="font-semibold outline-none">
+          <h2 id="summary-heading" tabIndex={-1} className="font-semibold">
             Summary
           </h2>
           <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
@@ -48,7 +48,10 @@ export function SummaryBar({ result }: SummaryBarProps) {
       <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {LEVELS.map((level) => (
           <div key={level} className="rounded-xl bg-zinc-100 px-3 py-2 dark:bg-zinc-900">
-            <dt className="text-xs text-zinc-600 dark:text-zinc-400">{BADGE_LABELS[level]}</dt>
+            <dt className="flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400">
+              <SeverityIcon level={level} />
+              {BADGE_LABELS[level]}
+            </dt>
             <dd className="text-lg font-semibold">{summary.byLevel[level]}</dd>
           </div>
         ))}

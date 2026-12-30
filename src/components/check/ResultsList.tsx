@@ -12,7 +12,7 @@ import {
 } from "@/lib/results/filter";
 import type { PackageRisk, RiskLevel } from "@/lib/risk/types";
 import { PackageCard } from "./PackageCard";
-import { BADGE_LABELS } from "./SeverityBadge";
+import { BADGE_LABELS, SeverityIcon } from "./SeverityBadge";
 
 export interface ResultsListProps {
   packages: PackageRisk[];
@@ -34,7 +34,7 @@ export function ResultsList({ packages, headingRef }: ResultsListProps) {
   return (
     <section aria-labelledby="results-heading" className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 id="results-heading" ref={headingRef} tabIndex={-1} className="text-lg font-semibold outline-none">
+        <h2 id="results-heading" ref={headingRef} tabIndex={-1} className="text-lg font-semibold">
           Results
         </h2>
         <div className="flex flex-wrap items-center gap-3">
@@ -68,6 +68,7 @@ export function ResultsList({ packages, headingRef }: ResultsListProps) {
                       : "border-zinc-300 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900"
                   }`}
                 >
+                  <SeverityIcon level={level} className="mr-1 inline h-3 w-3" />
                   {BADGE_LABELS[level]} ({counts[level]})
                 </button>
               );
