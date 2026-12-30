@@ -2,8 +2,10 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { findExample, isExampleId, type ExampleId } from "@/lib/examples";
+import type { PackageManager } from "@/lib/output/pin";
 import { detectInputKind } from "@/lib/parse";
 import { InputPanel } from "./InputPanel";
+import { ExportActions } from "./ExportActions";
 import { ParseWarnings } from "./ParseWarnings";
 import { PinnedCommand } from "./PinnedCommand";
 import { ResultsList } from "./ResultsList";
@@ -34,6 +36,8 @@ export function CheckWorkbench() {
   const input = edited ?? (preloaded ? (findExample(preloaded)?.text ?? "") : "");
   const setInput = setEdited;
   const { status, result, error, analyze, cancel } = useAnalyze();
+  // Package manager picked in the pinned-command panel; the report uses the same one.
+  const [manager, setManager] = useState<PackageManager | undefined>(undefined);
   const detectedKind = detectInputKind(input);
   const loading = status === "loading";
 
@@ -68,8 +72,9 @@ export function CheckWorkbench() {
         <>
           <ParseWarnings warnings={result.warnings} />
           <SummaryBar result={result} />
-          {result.packages.length > 0 ? <PinnedCommand packages={result.packages} kind={result.kind} /> : null}
+          {result.packages.length > 0 ? <PinnedCommand packages={result.packages} kind={result.kind} onManagerChange={setManager} /> : null}
           {result.packages.length > 0 ? <ResultsList packages={result.packages} /> : <NoPackagesState />}
+          {result.packages.length > 0 ? <ExportActions result={result} manager={manager} /> : null}
         </>
       ) : null}
     </div>
