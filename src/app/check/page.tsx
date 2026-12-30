@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CheckWorkbench } from "@/components/check/CheckWorkbench";
 
 export const metadata: Metadata = {
-  title: "Check packages — PkgGuard",
+  title: "Check packages",
   description:
     "Paste an npm, pnpm, yarn, pip or uv install command, a package.json, or a requirements.txt to check every package for missing, brand-new, low-signal, typosquatted or unpinned names.",
 };

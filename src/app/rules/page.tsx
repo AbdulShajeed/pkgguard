@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { SeverityBadge } from "@/components/check/SeverityBadge";
 import { listRules } from "@/lib/risk/rules";
+
+export const metadata: Metadata = {
+  title: "Risk check rules",
+  description:
+    "Reference for every PkgGuard risk check: missing packages, newly published packages, low-signal packages, typosquats, unpinned versions and failed lookups, with the severity, why it matters, and how to fix it.",
+};
 
 export default function RulesPage() {
   const rules = listRules();

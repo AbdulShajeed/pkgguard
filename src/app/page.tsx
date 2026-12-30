@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 const INPUTS = [
@@ -36,6 +37,12 @@ const CHECKS = [
     body: "Ranges, tags such as latest, and bare names let a later release change what actually gets installed.",
   },
 ];
+
+export const metadata: Metadata = {
+  title: { absolute: "PkgGuard — check AI-suggested packages before you install" },
+  description:
+    "Paste an npm, pnpm, yarn, pip or uv install command, a package.json, or a requirements.txt. PkgGuard checks every package name against public npm and PyPI data and flags missing, brand-new, low-signal, typosquatted and unpinned packages.",
+};
 
 export default function Home() {
   return (

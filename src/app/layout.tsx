@@ -13,7 +13,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "PkgGuard",
+  title: {
+    default: "PkgGuard — check AI-suggested packages before you install",
+    template: "%s — PkgGuard",
+  },
   description:
     "Check AI-suggested npm and PyPI packages for hallucinated or slopsquatted names before you install.",
 };
